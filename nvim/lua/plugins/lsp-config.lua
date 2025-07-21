@@ -13,7 +13,7 @@ return {
 					"lua_ls",
 					"clangd",
 					"bashls",
-                    "bufls",
+                    "buf_ls",
 					"dockerls",
 					"elixirls",
 					"emmet_language_server",
@@ -23,10 +23,9 @@ return {
 					"grammarly",
 					"html",
 					"jsonls",
-					"tsserver",
+					"ts_ls",
 					"jsonnet_ls",
 					"jqls",
-					"ocamllsp",
 					"pyright",
 					"sqlls",
 					"terraformls",
@@ -44,14 +43,19 @@ return {
 			lspconfig.lua_ls.setup({
 				capabilities = capabilities,
 			})
-            lspconfig.bufls.setup({
+            lspconfig.buf_ls.setup({
                 capabilities = capabilities,
             })
-			lspconfig.tsserver.setup({
+			lspconfig.ts_ls.setup({
 				capabilities = capabilities,
 			})
 			lspconfig.gopls.setup({
 				capabilities = capabilities,
+                settings = {
+                    gopls = {
+                        buildFlags = {"-tags=requires_docker"}
+                    }
+                }
 			})
 			lspconfig.clangd.setup({
 				capabilities = capabilities,
@@ -59,7 +63,6 @@ return {
 			lspconfig.golangci_lint_ls.setup({
 				capabilities = capabilities,
 			})
-			lspconfig.ocamllsp.setup({})
 			lspconfig.rust_analyzer.setup({})
 			lspconfig.terraformls.setup({})
 			lspconfig.elixirls.setup({})
