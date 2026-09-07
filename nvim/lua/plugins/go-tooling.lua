@@ -1,7 +1,7 @@
 return {
     {
         "edolphin-ydf/goimpl.nvim",
-        requires = {
+        dependencies = {
             { "nvim-lua/plenary.nvim" },
             { "nvim-lua/popup.nvim" },
             { "nvim-telescope/telescope.nvim" },
@@ -13,7 +13,7 @@ return {
     },
     {
         "olexsmir/gopher.nvim",
-        requires = { -- dependencies
+        dependencies = {
             "nvim-lua/plenary.nvim",
             "nvim-treesitter/nvim-treesitter",
         },

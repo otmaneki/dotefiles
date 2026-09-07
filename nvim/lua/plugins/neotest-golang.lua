@@ -9,6 +9,7 @@ return {
       "nvim-treesitter/nvim-treesitter",
 
       "nvim-neotest/neotest-plenary",
+      "vim-test/vim-test",
       "nvim-neotest/neotest-vim-test",
 
       "nvim-neotest/nvim-nio",
@@ -35,6 +36,9 @@ return {
           "-coverprofile=" .. vim.fn.getcwd() .. "/coverage.out",
         },
         dap_go_enabled = true,
+      }
+      opts.adapters["neotest-vim-test"] = {
+        ignore_file_types = { "go" },
       }
     end,
     config = function(_, opts)
@@ -72,6 +76,7 @@ return {
       { "<leader>tA", function() require("neotest").run.run(vim.uv.cwd()) end, desc = "[t]est [A]ll files" },
       { "<leader>tS", function() require("neotest").run.run({ suite = true }) end, desc = "[t]est [S]uite" },
       { "<leader>tn", function() require("neotest").run.run() end, desc = "[t]est [n]earest" },
+      { "<leader>tr", function() require("neotest").run.run() end, desc = "[t]est [r]un" },
       { "<leader>tl", function() require("neotest").run.run_last() end, desc = "[t]est [l]ast" },
       { "<leader>ts", function() require("neotest").summary.toggle() end, desc = "[t]est [s]ummary" },
       { "<leader>to", function() require("neotest").output.open({ enter = true, auto_close = true }) end, desc = "[t]est [o]utput" },

@@ -1,6 +1,9 @@
 return {
     {
-        "tpope/vim-fugitive"
+        "tpope/vim-fugitive",
+        config = function()
+            vim.keymap.set("n", "<leader>gc", "<cmd>Git commit<CR>", {})
+        end,
     },
     {
         "lewis6991/gitsigns.nvim",
@@ -67,20 +70,19 @@ return {
                     end, { expr = true })
 
                     -- Actions
-                    map('n', '<leader>gs', gs.stage_hunk)
-                    map('n', '<leader>gr', gs.reset_hunk)
-                    map('v', '<leader>gs', function() gs.stage_hunk { vim.fn.line('.'), vim.fn.line('v') } end)
-                    map('v', '<leader>gr', function() gs.reset_hunk { vim.fn.line('.'), vim.fn.line('v') } end)
+                    map('n', '<leader>hs', gs.stage_hunk)
+                    map('n', '<leader>hr', gs.reset_hunk)
+                    map('v', '<leader>hs', function() gs.stage_hunk { vim.fn.line('.'), vim.fn.line('v') } end)
+                    map('v', '<leader>hr', function() gs.reset_hunk { vim.fn.line('.'), vim.fn.line('v') } end)
                     map('n', '<leader>gS', gs.stage_buffer)
                     map('n', '<leader>gu', gs.undo_stage_hunk)
                     map('n', '<leader>gR', gs.reset_buffer)
                     map('n', '<leader>gp', gs.preview_hunk)
-                    map('n', '<leader>gl', function() gs.blame_line { full = true } end)
+                    map('n', '<leader>gL', function() gs.blame_line { full = true } end)
                     map('n', '<leader>gl', gs.toggle_current_line_blame)
                     map('n', '<leader>gd', gs.diffthis)
                     map('n', '<leader>gD', function() gs.diffthis('~') end)
                     map('n', '<leader>td', gs.toggle_deleted)
-                    map('n', '<leader>gp', gs.preview_hunk)
 
                     -- Text object
                     map({ 'o', 'x' }, 'ih', ':<C-U>Gitsigns select_hunk<CR>')

@@ -49,13 +49,13 @@ M.show_docker_images = function(opts)
 						0,
 						0,
 						true,
-						vim.tbl_flatten({
+						vim.iter({
 							"# " .. entry.value.Repository,
 							"",
 							"```lua",
 							vim.split(vim.inspect(entry.value), "\n"),
 							"```",
-						})
+						}):flatten():totable()
 					)
 					utils.highlighter(self.state.bufnr, "markdown")
 				end,

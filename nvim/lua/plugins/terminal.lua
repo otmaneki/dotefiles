@@ -11,6 +11,20 @@ return {
                     title_pos = 'center',
                   },
             })
+
+            local Terminal = require("toggleterm.terminal").Terminal
+            local lazygit = Terminal:new({
+                cmd = "lazygit",
+                hidden = true,
+                direction = "float",
+                on_open = function()
+                    vim.cmd("startinsert!")
+                end,
+            })
+
+            vim.keymap.set("n", "<leader>gs", function()
+                lazygit:toggle()
+            end, {})
         end
     },
 }
