@@ -18,6 +18,36 @@ vim.keymap.set('n', '<C-q>', '<cmd>copen<CR>', {})
 vim.keymap.set('n', '<leader>fi', function() require("docker-extension").show_docker_images({}) end, {})
 vim.keymap.set('n', '<leader>im', function() require("telescope").extensions.goimpl.goimpl({}) end, { noremap = true, silent = true })
 
+-- Open godoc.nvim's :GoDoc for the symbol under the cursor, e.g. cursor on
+-- "io.Reader" or "sync.Mutex" resolves the "pkg.Symbol" pair; a bare word
+-- (cursor on just "io" or "Reader") falls back to <cword>.
+local function godoc_symbol_under_cursor()
+    local line = vim.api.nvim_get_current_line()
+    local col = vim.api.nvim_win_get_cursor(0)[2] + 1
+    local init = 1
+    while true do
+        local s, e = line:find('[%w_]+%.[%w_]+', init)
+        if not s then break end
+        if col >= s and col <= e then
+            return line:sub(s, e)
+        end
+        init = e + 1
+    end
+    return vim.fn.expand('<cword>')
+end
+
+vim.keymap.set('n', '<leader>gd', function()
+    if vim.bo.filetype ~= 'go' then
+        vim.notify('GoDoc: not a Go buffer', vim.log.levels.WARN)
+        return
+    end
+    vim.cmd('GoDoc ' .. godoc_symbol_under_cursor())
+end, { desc = 'Open GoDoc for symbol under cursor' })
+vim.keymap.set('n', '<leader><left>', ':vertical resize +20<cr>')
+vim.keymap.set('n', '<leader><right>', ':vertical resize -20<cr>')
+vim.keymap.set('n', '<leader><up>', ':resize +10<cr>')
+vim.keymap.set('n', '<leader><down>', ':resize -10<cr>')
+
 -- Double-Esc exits terminal mode; a single Esc still passes through to the
 -- terminal job (needed for vim-in-terminal, fzf, htop, and other TUIs that
 -- rely on receiving a raw Esc byte).
