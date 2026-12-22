@@ -1,17 +1,14 @@
-local lazypath = vim.fn.stdpath("data") .. "lazy/lazy.nvim"
-if not vim.uv.fs_stat(lazypath) then
-	vim.fn.system({
-		"git",
-		"clone",
-		"--filter=blob:none",
-		"https://github.com/folke/lazy.nvim.git",
-		"--branch=stable",
-		lazypath,
-	})
-end
-vim.opt.rtp:prepend(lazypath)
-local opts = {}
+-- Entry point. Nothing is configured here; it only loads the pieces in order.
+--
+--   lua/config/    editor behaviour that does not depend on any plugin
+--   lua/plugins/   plugin specs, one file per concern (lang/ holds language packs)
+--   lua/util/      helper modules used by the files above
+--   after/lsp/     per-server LSP settings (Neovim's native mechanism)
+--   after/ftplugin per-filetype options and keymaps
+--
+-- README.md explains how to add a plugin, a language or a keymap.
 
-require("keymaps")
-require("lazy").setup("plugins")
--- require("docker-extension").show_docker_images(opts)
+require("config.options") -- sets the leader key, so it must come first
+require("config.keymaps")
+require("config.autocmds")
+require("config.lazy")

@@ -1,93 +1,99 @@
+-- Git: signs and hunk actions in the buffer, diff views, :Git.
+-- Lazygit (<leader>gs) is defined with the terminal in editor.lua and the git
+-- pickers (<leader>ga / gb / gh) in telescope.lua.
+
 return {
     {
         "tpope/vim-fugitive",
-        config = function()
-            vim.keymap.set("n", "<leader>gc", "<cmd>Git commit<CR>", {})
-        end,
+        cmd = { "Git", "G", "Gdiffsplit", "Gvdiffsplit", "Gread", "Gwrite", "Ggrep", "GMove", "GDelete", "GBrowse" },
+        keys = {
+            { "<leader>gc", "<cmd>Git commit<CR>", desc = "Commit" },
+        },
     },
+
     {
         "lewis6991/gitsigns.nvim",
-        config = function()
-            require("gitsigns").setup({
-                signs = {
-                    add = { text = "│" },
-                    change = { text = "│" },
-                    delete = { text = "_" },
-                    topdelete = { text = "‾" },
-                    changedelete = { text = "~" },
-                    untracked = { text = "┆" },
-                },
-                signcolumn = true, -- Toggle with `:Gitsigns toggle_signs`
-                numhl = false,     -- Toggle with `:Gitsigns toggle_numhl`
-                linehl = false,    -- Toggle with `:Gitsigns toggle_linehl`
-                word_diff = false, -- Toggle with `:Gitsigns toggle_word_diff`
-                watch_gitdir = {
-                    follow_files = true,
-                },
-                auto_attach = true,
-                attach_to_untracked = false,
-                current_line_blame = false, -- Toggle with `:Gitsigns toggle_current_line_blame`
-                current_line_blame_opts = {
-                    virt_text = true,
-                    virt_text_pos = "eol", -- 'eol' | 'overlay' | 'right_align'
-                    delay = 10,
-                    ignore_whitespace = false,
-                    virt_text_priority = 100,
-                },
-                current_line_blame_formatter = "<author>, <author_time:%Y-%m-%d> - <summary>",
-                sign_priority = 6,
-                update_debounce = 1,
-                status_formatter = nil,  -- Use default
-                max_file_length = 40000, -- Disable if file is longer than this (in lines)
-                preview_config = {
-                    -- Options passed to nvim_open_win
-                    border = "single",
-                    style = "minimal",
-                    relative = "cursor",
-                    row = 0,
-                    col = 1,
-                },
-                on_attach = function(bufnr)
-                    local gs = package.loaded.gitsigns
+        event = { "BufReadPre", "BufNewFile" },
+        opts = {
+            signs = {
+                add = { text = "│" },
+                change = { text = "│" },
+                delete = { text = "_" },
+                topdelete = { text = "‾" },
+                changedelete = { text = "~" },
+                untracked = { text = "┆" },
+            },
+            update_debounce = 1,
+            current_line_blame_opts = { delay = 10 },
+            current_line_blame_formatter = "<author>, <author_time:%Y-%m-%d> - <summary>",
+            on_attach = function(bufnr)
+                local gs = require("gitsigns")
 
-                    local function map(mode, l, r, opts)
-                        opts = opts or {}
-                        opts.buffer = bufnr
-                        vim.keymap.set(mode, l, r, opts)
-                    end
-
-                    -- Navigation
-                    map('n', ']c', function()
-                        if vim.wo.diff then return ']c' end
-                        vim.schedule(function() gs.next_hunk() end)
-                        return '<Ignore>'
-                    end, { expr = true })
-
-                    map('n', '[c', function()
-                        if vim.wo.diff then return '[c' end
-                        vim.schedule(function() gs.prev_hunk() end)
-                        return '<Ignore>'
-                    end, { expr = true })
-
-                    -- Actions
-                    map('n', '<leader>hs', gs.stage_hunk)
-                    map('n', '<leader>hr', gs.reset_hunk)
-                    map('v', '<leader>hs', function() gs.stage_hunk { vim.fn.line('.'), vim.fn.line('v') } end)
-                    map('v', '<leader>hr', function() gs.reset_hunk { vim.fn.line('.'), vim.fn.line('v') } end)
-                    map('n', '<leader>gS', gs.stage_buffer)
-                    map('n', '<leader>gu', gs.undo_stage_hunk)
-                    map('n', '<leader>gR', gs.reset_buffer)
-                    map('n', '<leader>gp', gs.preview_hunk)
-                    map('n', '<leader>gL', function() gs.blame_line { full = true } end)
-                    map('n', '<leader>gl', gs.toggle_current_line_blame)
-                    map('n', '<leader>gd', gs.diffthis)
-                    map('n', '<leader>gD', function() gs.diffthis('~') end)
-                    map('n', '<leader>td', gs.toggle_deleted)
-
-                    -- Text object
-                    map({ 'o', 'x' }, 'ih', ':<C-U>Gitsigns select_hunk<CR>')
+                local function map(mode, lhs, rhs, desc)
+                    vim.keymap.set(mode, lhs, rhs, { buf = bufnr, desc = desc })
                 end
-            })
-        end,
+
+                -- Navigation (falls back to the built-in ]c / [c in diff mode)
+                map("n", "]c", function()
+                    if vim.wo.diff then
+                        vim.cmd.normal({ "]c", bang = true })
+                    else
+                        gs.nav_hunk("next")
+                    end
+                end, "Next hunk")
+                map("n", "[c", function()
+                    if vim.wo.diff then
+                        vim.cmd.normal({ "[c", bang = true })
+                    else
+                        gs.nav_hunk("prev")
+                    end
+                end, "Previous hunk")
+
+                -- Hunks
+                map("n", "<leader>hs", gs.stage_hunk, "Stage / unstage hunk")
+                map("n", "<leader>hr", gs.reset_hunk, "Reset hunk")
+                map("x", "<leader>hs", function()
+                    gs.stage_hunk({ vim.fn.line("."), vim.fn.line("v") })
+                end, "Stage selected lines")
+                map("x", "<leader>hr", function()
+                    gs.reset_hunk({ vim.fn.line("."), vim.fn.line("v") })
+                end, "Reset selected lines")
+                -- gitsigns marks this one as deprecated: <leader>hs on a staged hunk unstages it too
+                map("n", "<leader>gu", function()
+                    ---@diagnostic disable-next-line: deprecated
+                    gs.undo_stage_hunk()
+                end, "Undo last staged hunk")
+                map("n", "<leader>gp", gs.preview_hunk, "Preview hunk")
+                map("n", "<leader>gP", gs.preview_hunk_inline, "Preview hunk inline (shows deleted lines)")
+
+                -- Buffer
+                map("n", "<leader>gS", gs.stage_buffer, "Stage buffer")
+                map("n", "<leader>gR", gs.reset_buffer, "Reset buffer")
+                map("n", "<leader>gd", gs.diffthis, "Diff against index")
+                map("n", "<leader>gD", function()
+                    gs.diffthis("~")
+                end, "Diff against last commit")
+
+                -- Blame
+                map("n", "<leader>gL", function()
+                    gs.blame_line({ full = true })
+                end, "Blame line (full)")
+                map("n", "<leader>gl", gs.toggle_current_line_blame, "Toggle line blame")
+
+                -- Text object: ih = the hunk under the cursor
+                map({ "o", "x" }, "ih", gs.select_hunk, "Hunk")
+            end,
+        },
+    },
+
+    {
+        "sindrets/diffview.nvim",
+        cmd = { "DiffviewOpen", "DiffviewClose", "DiffviewFileHistory", "DiffviewToggleFiles", "DiffviewFocusFiles" },
+        opts = {},
+        keys = {
+            { "<leader>gv", "<cmd>DiffviewOpen<CR>", desc = "Diff view (working tree)" },
+            { "<leader>gV", "<cmd>DiffviewClose<CR>", desc = "Close diff view" },
+            { "<leader>gH", "<cmd>DiffviewFileHistory %<CR>", desc = "History of this file" },
+        },
     },
 }

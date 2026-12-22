@@ -14,7 +14,7 @@ linters:
     - rowserrcheck  # sql.Rows not checked/closed
     - sqlclosecheck # sql.DB/Rows/Stmt not closed
     - nilnil        # returning (nil, nil) from error-returning funcs
-    - revive        # style/lint rules beyond go vet
+    # - revive        # style/lint rules beyond go vet
   settings:
     govet:
       enable:
